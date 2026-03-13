@@ -1,0 +1,14 @@
+{
+  "include": [
+    ".cargo/config.toml",
+    ".github/workflows/**/*.yml",
+    "docs/*.md",
+    "report/*.md",
+    "crates/**/*.{rs,toml}",
+    "packages/typedler/**/*.{ts,json,md}",
+    "examples/**/*.{ts,json,sh}",
+    "scripts/**/*.ts",
+    "schemas/**/*.json",
+    "infra/*.yml"
+  ]
+}

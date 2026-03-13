@@ -1,0 +1,21 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+
+  // Keep MCP count intentionally low.
+  // Context7 gives generic library / framework docs without adding a huge tool surface.
+  "mcp": {
+    "context7": {
+      "type": "local",
+      "command": ["npx", "-y", "@upstash/context7-mcp"],
+      "enabled": true,
+      "timeout": 5000
+    }
+  },
+
+  // Local plugins in .opencode/plugins/ autoload.
+  // No npm plugins are enabled by default in this template.
+  "tools": {
+    // Example: you can globally disable noisy MCP tools later.
+    // "github*": false
+  }
+}

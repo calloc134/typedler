@@ -1,0 +1,19 @@
+[package]
+name = "typedler-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+pg_query = "6.1.1"
+schemars = { version = "0.8.22", features = ["preserve_order"] }
+serde = { version = "1.0.228", features = ["derive"] }
+serde_json = "1.0.145"
+sha2 = "0.10.8"
+thiserror = "2.0.16"
+tokio = { version = "1.44.2", features = ["rt", "time"] }
+tokio-postgres = "0.7.13"
+
+[lints]
+workspace = true

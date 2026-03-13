@@ -1,0 +1,21 @@
+# Project-scoped Codex configuration.
+# Codex loads .codex/config.toml only for trusted projects.
+# Keep this file intentionally small to avoid surprising behavior.
+
+approval_policy = "on-request"
+
+[mcp_servers.context7]
+command = "npx"
+args = ["-y", "@upstash/context7-mcp"]
+enabled = true
+startup_timeout_sec = 15
+tool_timeout_sec = 30
+required = false
+
+# Notes:
+# - Prefer a single docs MCP first. Add more only with a clear need.
+# - If you later need to disable a skill without deleting it, use:
+#
+# [[skills.config]]
+# path = "/absolute/path/to/.agents/skills/db-analysis-lab/SKILL.md"
+# enabled = false

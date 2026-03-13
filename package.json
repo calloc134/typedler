@@ -1,0 +1,23 @@
+{
+  "name": "typedler-workspace",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.6.4",
+  "scripts": {
+    "build:typedler": "pnpm --dir packages/typedler build",
+    "build:typedler-native": "pnpm --dir packages/typedler-native build:debug",
+    "prepare:typedler-platform-package": "pnpm --dir packages/typedler-native prepare:platform-package",
+    "pack:typedler": "pnpm --dir packages/typedler pack",
+    "pack:typedler-native": "pnpm --dir packages/typedler-native pack",
+    "publish:npm-release": "pnpm exec node --import tsx ./scripts/publish-npm-release.ts",
+    "lint": "pnpm --dir examples/oxlint-waddler-sample lint",
+    "typecheck": "pnpm --dir packages/typedler typecheck && pnpm --dir examples/oxlint-waddler-sample typecheck",
+    "test": "pnpm run build:typedler && pnpm run build:typedler-native && pnpm exec vitest run packages/typedler/test/*.test.ts && pnpm --dir examples/oxlint-waddler-sample check:e2e"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "tsx": "^4.20.5",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
+  }
+}

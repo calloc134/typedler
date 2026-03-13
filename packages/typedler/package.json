@@ -1,0 +1,46 @@
+{
+  "name": "typedler",
+  "version": "0.1.0",
+  "private": false,
+  "description": "PostgreSQL-aware oxlint plugin with Rust-backed SQL analysis and type annotation diagnostics.",
+  "keywords": [
+    "oxlint",
+    "postgresql",
+    "sql",
+    "lint",
+    "typecheck",
+    "napi"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/calloc134/safeql-oxlint-idea.git",
+    "directory": "packages/typedler"
+  },
+  "bugs": {
+    "url": "https://github.com/calloc134/safeql-oxlint-idea/issues"
+  },
+  "homepage": "https://github.com/calloc134/safeql-oxlint-idea/tree/main/packages/typedler#readme",
+  "type": "module",
+  "main": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.mjs"
+    }
+  },
+  "dependencies": {
+    "typedler-native": "workspace:*"
+  },
+  "scripts": {
+    "build": "pnpm exec node --import tsx ./scripts/build-plugin.ts",
+    "typecheck": "tsc -p ./tsconfig.dev.json --noEmit"
+  }
+}

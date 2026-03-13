@@ -1,0 +1,49 @@
+{
+  "name": "typedler-native",
+  "version": "0.1.0",
+  "private": false,
+  "description": "Platform-resolving native bridge package for typedler.",
+  "keywords": [
+    "typedler",
+    "napi",
+    "native-addon",
+    "postgresql",
+    "oxlint"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/calloc134/safeql-oxlint-idea.git",
+    "directory": "packages/typedler-native"
+  },
+  "bugs": {
+    "url": "https://github.com/calloc134/safeql-oxlint-idea/issues"
+  },
+  "homepage": "https://github.com/calloc134/safeql-oxlint-idea/tree/main/packages/typedler-native#readme",
+  "type": "commonjs",
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "files": [
+    "index.js",
+    "index.d.ts"
+  ],
+  "optionalDependencies": {
+    "typedler-native-darwin-arm64": "workspace:*",
+    "typedler-native-darwin-x64": "workspace:*",
+    "typedler-native-linux-arm64-gnu": "workspace:*",
+    "typedler-native-linux-arm64-musl": "workspace:*",
+    "typedler-native-linux-x64-gnu": "workspace:*",
+    "typedler-native-linux-x64-musl": "workspace:*",
+    "typedler-native-win32-arm64-msvc": "workspace:*",
+    "typedler-native-win32-x64-msvc": "workspace:*"
+  },
+  "scripts": {
+    "build:debug": "pnpm exec node --import tsx ./scripts/build-native.ts",
+    "build:release": "pnpm exec node --import tsx ./scripts/build-native.ts --release",
+    "build:platform-package": "pnpm exec node --import tsx ./scripts/build-platform-package.ts",
+    "prepare:platform-package": "pnpm exec node --import tsx ./scripts/prepare-platform-package.ts"
+  }
+}

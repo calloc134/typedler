@@ -1,0 +1,28 @@
+{
+  "name": "typedler-native-win32-x64-msvc",
+  "version": "0.1.0",
+  "private": false,
+  "description": "Native addon binary for typedler on win32-x64-msvc.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/calloc134/safeql-oxlint-idea.git",
+    "directory": "npm/win32-x64-msvc"
+  },
+  "bugs": {
+    "url": "https://github.com/calloc134/safeql-oxlint-idea/issues"
+  },
+  "os": [
+    "win32"
+  ],
+  "cpu": [
+    "x64"
+  ],
+  "main": "./typedler-native.win32-x64-msvc.node",
+  "files": [
+    "typedler-native.win32-x64-msvc.node"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  }
+}

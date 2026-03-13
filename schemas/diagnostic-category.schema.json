@@ -1,0 +1,18 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "DiagnosticCategory",
+  "type": "string",
+  "enum": [
+    "unsupported_helper_pattern",
+    "dynamic_shape_not_enumerable",
+    "wrapper_target_not_configured",
+    "unsupported_sql_syntax",
+    "parser_version_mismatch",
+    "db_metadata_unavailable",
+    "analysis_timeout",
+    "analysis_precision_degraded",
+    "missing_type_annotation",
+    "incorrect_type_annotation",
+    "invalid_type_annotation"
+  ]
+}

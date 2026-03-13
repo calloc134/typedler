@@ -1,0 +1,20 @@
+[package]
+name = "typedler-napi"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "lib"]
+
+[dependencies]
+napi = "3"
+napi-derive = "3"
+typedler-core = { path = "../typedler-core" }
+
+[build-dependencies]
+napi-build = "2"
+
+[lints]
+workspace = true

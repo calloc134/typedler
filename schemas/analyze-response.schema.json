@@ -1,0 +1,1105 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "AnalyzeResponse",
+  "type": "object",
+  "required": [
+    "db_mode",
+    "file",
+    "protocol_version",
+    "results"
+  ],
+  "properties": {
+    "protocol_version": {
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0.0
+    },
+    "file": {
+      "$ref": "#/definitions/SourceFile"
+    },
+    "db_mode": {
+      "$ref": "#/definitions/DbMode"
+    },
+    "results": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/QueryAnalysis"
+      }
+    }
+  },
+  "definitions": {
+    "SourceFile": {
+      "type": "object",
+      "required": [
+        "language",
+        "path"
+      ],
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "language": {
+          "$ref": "#/definitions/SourceLanguage"
+        },
+        "text_digest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "SourceLanguage": {
+      "type": "string",
+      "enum": [
+        "java_script",
+        "java_script_react",
+        "type_script",
+        "type_script_react",
+        "unknown"
+      ]
+    },
+    "DbMode": {
+      "type": "string",
+      "enum": [
+        "live_db",
+        "shadow_db",
+        "offline_catalog"
+      ]
+    },
+    "QueryAnalysis": {
+      "type": "object",
+      "required": [
+        "analysis",
+        "candidate_id",
+        "entrypoint",
+        "host",
+        "lowered",
+        "parse"
+      ],
+      "properties": {
+        "candidate_id": {
+          "type": "string"
+        },
+        "host": {
+          "$ref": "#/definitions/HostKind"
+        },
+        "entrypoint": {
+          "$ref": "#/definitions/QueryEntrypoint"
+        },
+        "lowered": {
+          "$ref": "#/definitions/LoweredQuery"
+        },
+        "parse": {
+          "$ref": "#/definitions/ParseResult"
+        },
+        "analysis": {
+          "$ref": "#/definitions/DbAnalysisResult"
+        },
+        "diagnostics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Diagnostic"
+          }
+        }
+      }
+    },
+    "HostKind": {
+      "type": "string",
+      "enum": [
+        "waddler",
+        "postgres_js"
+      ]
+    },
+    "QueryEntrypoint": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "name",
+            "span"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "tag"
+              ]
+            },
+            "name": {
+              "type": "string"
+            },
+            "span": {
+              "$ref": "#/definitions/SourceSpan"
+            },
+            "helper_receiver": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "max_depth",
+            "name",
+            "span"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "wrapper"
+              ]
+            },
+            "name": {
+              "type": "string"
+            },
+            "span": {
+              "$ref": "#/definitions/SourceSpan"
+            },
+            "max_depth": {
+              "type": "integer",
+              "format": "uint8",
+              "minimum": 0.0
+            },
+            "helper_receiver": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "SourceSpan": {
+      "type": "object",
+      "required": [
+        "end",
+        "start"
+      ],
+      "properties": {
+        "start": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0.0
+        },
+        "end": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0.0
+        }
+      }
+    },
+    "LoweredQuery": {
+      "type": "object",
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "$ref": "#/definitions/LoweringStatus"
+        },
+        "sql": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "positional_params": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/PositionalParam"
+          }
+        },
+        "source_map": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SourceMapEntry"
+          }
+        },
+        "ir": {
+          "default": {},
+          "allOf": [
+            {
+              "$ref": "#/definitions/SqlIr"
+            }
+          ]
+        }
+      }
+    },
+    "LoweringStatus": {
+      "type": "string",
+      "enum": [
+        "not_run",
+        "lowered",
+        "degraded"
+      ]
+    },
+    "PositionalParam": {
+      "type": "object",
+      "required": [
+        "position",
+        "source_span"
+      ],
+      "properties": {
+        "position": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0.0
+        },
+        "source_span": {
+          "$ref": "#/definitions/SourceSpan"
+        },
+        "value_hint": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/StaticValue"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "StaticValue": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "value"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "literal"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/LiteralValue"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "value"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "array"
+              ]
+            },
+            "value": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/StaticValue"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "value"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "object"
+              ]
+            },
+            "value": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/StaticObjectField"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "LiteralValue": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "null"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "value"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "boolean"
+              ]
+            },
+            "value": {
+              "type": "boolean"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "value"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "string"
+              ]
+            },
+            "value": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "value"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "number"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/NumberLiteral"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "value"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "big_int"
+              ]
+            },
+            "value": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "NumberLiteral": {
+      "type": "object",
+      "required": [
+        "raw"
+      ],
+      "properties": {
+        "raw": {
+          "type": "string"
+        }
+      }
+    },
+    "StaticObjectField": {
+      "type": "object",
+      "required": [
+        "key",
+        "value"
+      ],
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "value": {
+          "$ref": "#/definitions/StaticValue"
+        }
+      }
+    },
+    "SourceMapEntry": {
+      "type": "object",
+      "required": [
+        "fragment_index",
+        "lowered_range",
+        "origin",
+        "source_span"
+      ],
+      "properties": {
+        "fragment_index": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0.0
+        },
+        "lowered_range": {
+          "$ref": "#/definitions/TextRange"
+        },
+        "source_span": {
+          "$ref": "#/definitions/SourceSpan"
+        },
+        "origin": {
+          "$ref": "#/definitions/SourceMapOrigin"
+        }
+      }
+    },
+    "TextRange": {
+      "type": "object",
+      "required": [
+        "end",
+        "start"
+      ],
+      "properties": {
+        "start": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0.0
+        },
+        "end": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0.0
+        }
+      }
+    },
+    "SourceMapOrigin": {
+      "type": "string",
+      "enum": [
+        "text",
+        "value_param",
+        "identifier_fragment",
+        "values_matrix",
+        "default_token",
+        "unsupported_host_construct"
+      ]
+    },
+    "SqlIr": {
+      "type": "object",
+      "properties": {
+        "fragments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SqlFragment"
+          }
+        }
+      }
+    },
+    "SqlFragment": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "source_span",
+            "text"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "text"
+              ]
+            },
+            "text": {
+              "type": "string"
+            },
+            "source_span": {
+              "$ref": "#/definitions/SourceSpan"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "position",
+            "source_span"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "value_param"
+              ]
+            },
+            "position": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0.0
+            },
+            "source_span": {
+              "$ref": "#/definitions/SourceSpan"
+            },
+            "value_hint": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/StaticValue"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "parts",
+            "source_span"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "identifier_fragment"
+              ]
+            },
+            "parts": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/IdentifierPart"
+              }
+            },
+            "source_span": {
+              "$ref": "#/definitions/SourceSpan"
+            },
+            "alias": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "rows",
+            "source_span"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "values_matrix"
+              ]
+            },
+            "rows": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/ValuesRow"
+              }
+            },
+            "source_span": {
+              "$ref": "#/definitions/SourceSpan"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "source_span"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "default_token"
+              ]
+            },
+            "source_span": {
+              "$ref": "#/definitions/SourceSpan"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "host",
+            "kind",
+            "source_span"
+          ],
+          "properties": {
+            "kind": {
+              "$ref": "#/definitions/UnsupportedConstructKind"
+            },
+            "host": {
+              "$ref": "#/definitions/HostKind"
+            },
+            "source_span": {
+              "$ref": "#/definitions/SourceSpan"
+            },
+            "detail": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "IdentifierPart": {
+      "type": "object",
+      "required": [
+        "span",
+        "text"
+      ],
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "span": {
+          "$ref": "#/definitions/SourceSpan"
+        }
+      }
+    },
+    "ValuesRow": {
+      "type": "object",
+      "required": [
+        "cells",
+        "source_span"
+      ],
+      "properties": {
+        "cells": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ValuesCell"
+          }
+        },
+        "source_span": {
+          "$ref": "#/definitions/SourceSpan"
+        }
+      }
+    },
+    "ValuesCell": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "position",
+            "source_span"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "value_param"
+              ]
+            },
+            "position": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0.0
+            },
+            "source_span": {
+              "$ref": "#/definitions/SourceSpan"
+            },
+            "value_hint": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/StaticValue"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "source_span"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "default_token"
+              ]
+            },
+            "source_span": {
+              "$ref": "#/definitions/SourceSpan"
+            }
+          }
+        }
+      ]
+    },
+    "UnsupportedConstructKind": {
+      "type": "string",
+      "enum": [
+        "append",
+        "conditional_build",
+        "dynamic_identifier",
+        "dynamic_object_shape",
+        "dynamic_values_shape",
+        "nested_fragment",
+        "raw",
+        "unsafe",
+        "unknown_helper"
+      ]
+    },
+    "ParseResult": {
+      "type": "object",
+      "required": [
+        "baseline",
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "$ref": "#/definitions/ParseStatus"
+        },
+        "baseline": {
+          "$ref": "#/definitions/ParserBaseline"
+        },
+        "normalized_sql": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fingerprint": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "detail": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "ParseStatus": {
+      "type": "string",
+      "enum": [
+        "not_run",
+        "parsed",
+        "unsupported_sql_syntax",
+        "parser_version_mismatch"
+      ]
+    },
+    "ParserBaseline": {
+      "type": "string",
+      "enum": [
+        "pg17"
+      ]
+    },
+    "DbAnalysisResult": {
+      "type": "object",
+      "required": [
+        "db_mode",
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "$ref": "#/definitions/AnalysisStatus"
+        },
+        "db_mode": {
+          "$ref": "#/definitions/DbMode"
+        },
+        "parameters": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ParameterMetadata"
+          }
+        },
+        "result_columns": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ResultColumnMetadata"
+          }
+        },
+        "cardinality": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/QueryCardinality"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "schema_fingerprint": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "AnalysisStatus": {
+      "type": "string",
+      "enum": [
+        "not_run",
+        "succeeded",
+        "db_metadata_unavailable",
+        "timed_out",
+        "precision_degraded"
+      ]
+    },
+    "ParameterMetadata": {
+      "type": "object",
+      "required": [
+        "position"
+      ],
+      "properties": {
+        "position": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0.0
+        },
+        "pg_type_oid": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0.0
+        },
+        "pg_type_name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "ResultColumnMetadata": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "pg_type_oid": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0.0
+        },
+        "pg_type_name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "nullable": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "ts_type": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "provenance": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ColumnProvenance"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "ColumnProvenance": {
+      "type": "object",
+      "properties": {
+        "schema_name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "table_name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "column_name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "table_oid": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "uint32",
+          "minimum": 0.0
+        },
+        "attribute_number": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "format": "int16"
+        }
+      }
+    },
+    "QueryCardinality": {
+      "type": "string",
+      "enum": [
+        "zero_or_more",
+        "zero_or_one",
+        "one",
+        "returning_many"
+      ]
+    },
+    "Diagnostic": {
+      "type": "object",
+      "required": [
+        "category",
+        "message",
+        "primary_span",
+        "severity"
+      ],
+      "properties": {
+        "category": {
+          "$ref": "#/definitions/DiagnosticCategory"
+        },
+        "severity": {
+          "$ref": "#/definitions/DiagnosticSeverity"
+        },
+        "message": {
+          "type": "string"
+        },
+        "primary_span": {
+          "$ref": "#/definitions/SourceSpan"
+        },
+        "related_spans": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/RelatedSpan"
+          }
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "suggestion": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/DiagnosticSuggestion"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "DiagnosticCategory": {
+      "type": "string",
+      "enum": [
+        "unsupported_helper_pattern",
+        "dynamic_shape_not_enumerable",
+        "wrapper_target_not_configured",
+        "unsupported_sql_syntax",
+        "parser_version_mismatch",
+        "db_metadata_unavailable",
+        "analysis_timeout",
+        "analysis_precision_degraded",
+        "missing_type_annotation",
+        "incorrect_type_annotation",
+        "invalid_type_annotation"
+      ]
+    },
+    "DiagnosticSeverity": {
+      "type": "string",
+      "enum": [
+        "error",
+        "warning",
+        "info"
+      ]
+    },
+    "RelatedSpan": {
+      "type": "object",
+      "required": [
+        "label",
+        "span"
+      ],
+      "properties": {
+        "span": {
+          "$ref": "#/definitions/SourceSpan"
+        },
+        "label": {
+          "type": "string"
+        }
+      }
+    },
+    "DiagnosticSuggestion": {
+      "type": "object",
+      "required": [
+        "message",
+        "replacement",
+        "span"
+      ],
+      "properties": {
+        "message": {
+          "type": "string"
+        },
+        "replacement": {
+          "type": "string"
+        },
+        "span": {
+          "$ref": "#/definitions/SourceSpan"
+        }
+      }
+    }
+  }
+}

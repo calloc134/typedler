@@ -1,0 +1,6 @@
+{
+  "oxc.path.oxlint": "examples/oxlint-waddler-sample/.vscode/oxlint-vscode.sh",
+  "oxc.configPath": "examples/oxlint-waddler-sample/.oxlintrc.json",
+  "oxc.tsConfigPath": "examples/oxlint-waddler-sample/tsconfig.json",
+  "oxc.disableNestedConfig": true
+}

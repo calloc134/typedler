@@ -1,0 +1,1096 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "AnalyzeRequest",
+  "type": "object",
+  "required": [
+    "candidates",
+    "db_mode",
+    "file",
+    "protocol_version"
+  ],
+  "properties": {
+    "protocol_version": {
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0.0
+    },
+    "file": {
+      "$ref": "#/definitions/SourceFile"
+    },
+    "db_mode": {
+      "$ref": "#/definitions/DbMode"
+    },
+    "candidates": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/QueryCandidate"
+      }
+    }
+  },
+  "definitions": {
+    "SourceFile": {
+      "type": "object",
+      "required": [
+        "language",
+        "path"
+      ],
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "language": {
+          "$ref": "#/definitions/SourceLanguage"
+        },
+        "text_digest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "SourceLanguage": {
+      "type": "string",
+      "enum": [
+        "java_script",
+        "java_script_react",
+        "type_script",
+        "type_script_react",
+        "unknown"
+      ]
+    },
+    "DbMode": {
+      "type": "string",
+      "enum": [
+        "live_db",
+        "shadow_db",
+        "offline_catalog"
+      ]
+    },
+    "QueryCandidate": {
+      "type": "object",
+      "required": [
+        "entrypoint",
+        "host",
+        "id",
+        "runtime_profile",
+        "sql_span",
+        "template"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "host": {
+          "$ref": "#/definitions/HostKind"
+        },
+        "runtime_profile": {
+          "$ref": "#/definitions/RuntimeProfile"
+        },
+        "entrypoint": {
+          "$ref": "#/definitions/QueryEntrypoint"
+        },
+        "annotation_site": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/TypeAnnotationSite"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sql_span": {
+          "$ref": "#/definitions/SourceSpan"
+        },
+        "template": {
+          "$ref": "#/definitions/TemplateLiteral"
+        }
+      }
+    },
+    "HostKind": {
+      "type": "string",
+      "enum": [
+        "waddler",
+        "postgres_js"
+      ]
+    },
+    "RuntimeProfile": {
+      "type": "string",
+      "enum": [
+        "waddler_node_postgres_default",
+        "postgres_js_default"
+      ]
+    },
+    "QueryEntrypoint": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "name",
+            "span"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "tag"
+              ]
+            },
+            "name": {
+              "type": "string"
+            },
+            "span": {
+              "$ref": "#/definitions/SourceSpan"
+            },
+            "helper_receiver": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "max_depth",
+            "name",
+            "span"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "wrapper"
+              ]
+            },
+            "name": {
+              "type": "string"
+            },
+            "span": {
+              "$ref": "#/definitions/SourceSpan"
+            },
+            "max_depth": {
+              "type": "integer",
+              "format": "uint8",
+              "minimum": 0.0
+            },
+            "helper_receiver": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "SourceSpan": {
+      "type": "object",
+      "required": [
+        "end",
+        "start"
+      ],
+      "properties": {
+        "start": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0.0
+        },
+        "end": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0.0
+        }
+      }
+    },
+    "TypeAnnotationSite": {
+      "type": "object",
+      "required": [
+        "tag_span"
+      ],
+      "properties": {
+        "tag_span": {
+          "$ref": "#/definitions/SourceSpan"
+        },
+        "type_argument_span": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/SourceSpan"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "type_argument_text": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "existing_annotation": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ExistingTypeAnnotation"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "ExistingTypeAnnotation": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "properties",
+            "version"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "comparable"
+              ]
+            },
+            "version": {
+              "$ref": "#/definitions/TypeAnnotationModelVersion"
+            },
+            "properties": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/ComparableTypeAnnotationProperty"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "reason",
+            "version"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "unsupported"
+              ]
+            },
+            "version": {
+              "$ref": "#/definitions/TypeAnnotationModelVersion"
+            },
+            "reason": {
+              "$ref": "#/definitions/TypeAnnotationUnsupportedReason"
+            }
+          }
+        }
+      ]
+    },
+    "TypeAnnotationModelVersion": {
+      "type": "string",
+      "enum": [
+        "v1"
+      ]
+    },
+    "ComparableTypeAnnotationProperty": {
+      "type": "object",
+      "required": [
+        "annotation",
+        "name",
+        "optional"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "optional": {
+          "type": "boolean"
+        },
+        "annotation": {
+          "$ref": "#/definitions/ComparableTypeAnnotationNode"
+        }
+      }
+    },
+    "ComparableTypeAnnotationNode": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "properties"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "object"
+              ]
+            },
+            "properties": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/ComparableTypeAnnotationProperty"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "members"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "union"
+              ]
+            },
+            "members": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/ComparableTypeAnnotationNode"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "element",
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "array"
+              ]
+            },
+            "element": {
+              "$ref": "#/definitions/ComparableTypeAnnotationNode"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "value"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "string_literal"
+              ]
+            },
+            "value": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "raw"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "number_literal"
+              ]
+            },
+            "raw": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "value"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "boolean_literal"
+              ]
+            },
+            "value": {
+              "type": "boolean"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "keyword",
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "keyword"
+              ]
+            },
+            "keyword": {
+              "$ref": "#/definitions/TypeAnnotationKeyword"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "name"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "builtin_reference"
+              ]
+            },
+            "name": {
+              "$ref": "#/definitions/TypeAnnotationBuiltinReferenceKind"
+            },
+            "type_arguments": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/ComparableTypeAnnotationNode"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "TypeAnnotationKeyword": {
+      "type": "string",
+      "enum": [
+        "string",
+        "number",
+        "boolean",
+        "null",
+        "unknown",
+        "void",
+        "bigint"
+      ]
+    },
+    "TypeAnnotationBuiltinReferenceKind": {
+      "type": "string",
+      "enum": [
+        "record",
+        "uint8_array",
+        "date"
+      ]
+    },
+    "TypeAnnotationUnsupportedReason": {
+      "type": "string",
+      "enum": [
+        "unsupported_type_argument_arity",
+        "non_object_root",
+        "named_reference",
+        "qualified_reference",
+        "unsupported_builtin_reference",
+        "intersection_type",
+        "conditional_type",
+        "indexed_access_type",
+        "mapped_type",
+        "tuple_type",
+        "function_type",
+        "unsupported_member",
+        "unsupported_property_key",
+        "missing_property_type",
+        "unsupported_literal",
+        "unsupported_syntax"
+      ]
+    },
+    "TemplateLiteral": {
+      "type": "object",
+      "required": [
+        "interpolations",
+        "quasis"
+      ],
+      "properties": {
+        "quasis": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TemplateChunk"
+          }
+        },
+        "interpolations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/Interpolation"
+          }
+        }
+      }
+    },
+    "TemplateChunk": {
+      "type": "object",
+      "required": [
+        "cooked",
+        "raw",
+        "span"
+      ],
+      "properties": {
+        "cooked": {
+          "type": "string"
+        },
+        "raw": {
+          "type": "string"
+        },
+        "span": {
+          "$ref": "#/definitions/SourceSpan"
+        }
+      }
+    },
+    "Interpolation": {
+      "type": "object",
+      "required": [
+        "expression",
+        "index",
+        "span"
+      ],
+      "properties": {
+        "index": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0.0
+        },
+        "span": {
+          "$ref": "#/definitions/SourceSpan"
+        },
+        "expression": {
+          "$ref": "#/definitions/FrontendExpr"
+        },
+        "static_value": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/StaticValue"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "FrontendExpr": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "span",
+            "value"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "literal"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/StaticValue"
+            },
+            "span": {
+              "$ref": "#/definitions/SourceSpan"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "items",
+            "kind",
+            "span"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "array"
+              ]
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/FrontendExpr"
+              }
+            },
+            "span": {
+              "$ref": "#/definitions/SourceSpan"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "properties",
+            "span"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "object"
+              ]
+            },
+            "properties": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/ObjectProperty"
+              }
+            },
+            "span": {
+              "$ref": "#/definitions/SourceSpan"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "name",
+            "span"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "identifier"
+              ]
+            },
+            "name": {
+              "type": "string"
+            },
+            "span": {
+              "$ref": "#/definitions/SourceSpan"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "object",
+            "optional",
+            "property",
+            "span"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "member"
+              ]
+            },
+            "object": {
+              "$ref": "#/definitions/FrontendExpr"
+            },
+            "property": {
+              "$ref": "#/definitions/MemberProperty"
+            },
+            "optional": {
+              "type": "boolean"
+            },
+            "span": {
+              "$ref": "#/definitions/SourceSpan"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "arguments",
+            "callee",
+            "kind",
+            "span"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "call"
+              ]
+            },
+            "callee": {
+              "$ref": "#/definitions/FrontendExpr"
+            },
+            "arguments": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/CallArgument"
+              }
+            },
+            "span": {
+              "$ref": "#/definitions/SourceSpan"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "reason",
+            "span"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "unknown"
+              ]
+            },
+            "reason": {
+              "$ref": "#/definitions/UnknownExprReason"
+            },
+            "span": {
+              "$ref": "#/definitions/SourceSpan"
+            },
+            "text": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "StaticValue": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "value"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "literal"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/LiteralValue"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "value"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "array"
+              ]
+            },
+            "value": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/StaticValue"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "value"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "object"
+              ]
+            },
+            "value": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/StaticObjectField"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "LiteralValue": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "null"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "value"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "boolean"
+              ]
+            },
+            "value": {
+              "type": "boolean"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "value"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "string"
+              ]
+            },
+            "value": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "value"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "number"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/NumberLiteral"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "value"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "big_int"
+              ]
+            },
+            "value": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "NumberLiteral": {
+      "type": "object",
+      "required": [
+        "raw"
+      ],
+      "properties": {
+        "raw": {
+          "type": "string"
+        }
+      }
+    },
+    "StaticObjectField": {
+      "type": "object",
+      "required": [
+        "key",
+        "value"
+      ],
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "value": {
+          "$ref": "#/definitions/StaticValue"
+        }
+      }
+    },
+    "ObjectProperty": {
+      "type": "object",
+      "required": [
+        "key",
+        "span",
+        "value"
+      ],
+      "properties": {
+        "key": {
+          "$ref": "#/definitions/ObjectKey"
+        },
+        "value": {
+          "$ref": "#/definitions/FrontendExpr"
+        },
+        "span": {
+          "$ref": "#/definitions/SourceSpan"
+        }
+      }
+    },
+    "ObjectKey": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "value"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "identifier"
+              ]
+            },
+            "value": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "value"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "string"
+              ]
+            },
+            "value": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "MemberProperty": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "name",
+            "span"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "identifier"
+              ]
+            },
+            "name": {
+              "type": "string"
+            },
+            "span": {
+              "$ref": "#/definitions/SourceSpan"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "expression",
+            "kind",
+            "span"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "computed"
+              ]
+            },
+            "expression": {
+              "$ref": "#/definitions/FrontendExpr"
+            },
+            "span": {
+              "$ref": "#/definitions/SourceSpan"
+            }
+          }
+        }
+      ]
+    },
+    "CallArgument": {
+      "type": "object",
+      "required": [
+        "expression",
+        "span",
+        "spread"
+      ],
+      "properties": {
+        "spread": {
+          "type": "boolean"
+        },
+        "expression": {
+          "$ref": "#/definitions/FrontendExpr"
+        },
+        "span": {
+          "$ref": "#/definitions/SourceSpan"
+        }
+      }
+    },
+    "UnknownExprReason": {
+      "type": "string",
+      "enum": [
+        "dynamic_value",
+        "frontend_fold_failed",
+        "non_serializable_syntax",
+        "unsupported_syntax"
+      ]
+    }
+  }
+}

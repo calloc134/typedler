@@ -1,0 +1,28 @@
+{
+  "name": "oxlint-waddler-sample",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:plugin": "pnpm exec node --import tsx ../../packages/typedler/scripts/build-plugin.ts",
+    "build:bridge": "pnpm --dir ../../packages/typedler-native build:debug && pnpm run build:plugin",
+    "generate:types": "pnpm exec node --import tsx ./scripts/generate-types.ts",
+    "lint": "pnpm run build:bridge && pnpm run generate:types && pnpm exec node --import tsx ./scripts/run-oxlint.ts generated",
+    "lint:raw": "pnpm run build:bridge && pnpm exec node --import tsx ./scripts/run-oxlint.ts raw",
+    "lint:invalid": "pnpm run build:bridge && pnpm exec node --import tsx ./scripts/run-oxlint.ts invalid",
+    "lint:incorrect": "pnpm run build:bridge && pnpm exec node --import tsx ./scripts/run-oxlint.ts incorrect",
+    "fix:incorrect": "pnpm run build:bridge && pnpm exec node --import tsx ./scripts/generate-types.ts fixtures/incorrect-annotation.ts fixtures/fixed-incorrect-annotation.ts && pnpm exec node --import tsx ./scripts/run-oxlint.ts fixed-incorrect",
+    "typecheck": "pnpm run build:bridge && pnpm run generate:types && tsc --noEmit",
+    "smoke": "pnpm run build:bridge && pnpm run generate:types && pnpm exec node --import tsx src/smoke.ts",
+    "check:e2e": "pnpm run lint:raw && pnpm run lint:invalid && pnpm run lint:incorrect && pnpm run fix:incorrect && pnpm run lint && pnpm run typecheck && pnpm run smoke"
+  },
+  "dependencies": {
+    "postgres": "^3.4.5",
+    "waddler": "^0.1.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "oxlint": "^1.52.0",
+    "typedler": "workspace:*",
+    "typescript": "^5"
+  }
+}

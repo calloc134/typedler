@@ -1,0 +1,483 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "SqlIr",
+  "type": "object",
+  "properties": {
+    "fragments": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/SqlFragment"
+      }
+    }
+  },
+  "definitions": {
+    "SqlFragment": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "source_span",
+            "text"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "text"
+              ]
+            },
+            "text": {
+              "type": "string"
+            },
+            "source_span": {
+              "$ref": "#/definitions/SourceSpan"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "position",
+            "source_span"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "value_param"
+              ]
+            },
+            "position": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0.0
+            },
+            "source_span": {
+              "$ref": "#/definitions/SourceSpan"
+            },
+            "value_hint": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/StaticValue"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "parts",
+            "source_span"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "identifier_fragment"
+              ]
+            },
+            "parts": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/IdentifierPart"
+              }
+            },
+            "source_span": {
+              "$ref": "#/definitions/SourceSpan"
+            },
+            "alias": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "rows",
+            "source_span"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "values_matrix"
+              ]
+            },
+            "rows": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/ValuesRow"
+              }
+            },
+            "source_span": {
+              "$ref": "#/definitions/SourceSpan"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "source_span"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "default_token"
+              ]
+            },
+            "source_span": {
+              "$ref": "#/definitions/SourceSpan"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "host",
+            "kind",
+            "source_span"
+          ],
+          "properties": {
+            "kind": {
+              "$ref": "#/definitions/UnsupportedConstructKind"
+            },
+            "host": {
+              "$ref": "#/definitions/HostKind"
+            },
+            "source_span": {
+              "$ref": "#/definitions/SourceSpan"
+            },
+            "detail": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "SourceSpan": {
+      "type": "object",
+      "required": [
+        "end",
+        "start"
+      ],
+      "properties": {
+        "start": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0.0
+        },
+        "end": {
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0.0
+        }
+      }
+    },
+    "StaticValue": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "value"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "literal"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/LiteralValue"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "value"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "array"
+              ]
+            },
+            "value": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/StaticValue"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "value"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "object"
+              ]
+            },
+            "value": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/StaticObjectField"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "LiteralValue": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "kind"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "null"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "value"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "boolean"
+              ]
+            },
+            "value": {
+              "type": "boolean"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "value"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "string"
+              ]
+            },
+            "value": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "value"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "number"
+              ]
+            },
+            "value": {
+              "$ref": "#/definitions/NumberLiteral"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "value"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "big_int"
+              ]
+            },
+            "value": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "NumberLiteral": {
+      "type": "object",
+      "required": [
+        "raw"
+      ],
+      "properties": {
+        "raw": {
+          "type": "string"
+        }
+      }
+    },
+    "StaticObjectField": {
+      "type": "object",
+      "required": [
+        "key",
+        "value"
+      ],
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "value": {
+          "$ref": "#/definitions/StaticValue"
+        }
+      }
+    },
+    "IdentifierPart": {
+      "type": "object",
+      "required": [
+        "span",
+        "text"
+      ],
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "span": {
+          "$ref": "#/definitions/SourceSpan"
+        }
+      }
+    },
+    "ValuesRow": {
+      "type": "object",
+      "required": [
+        "cells",
+        "source_span"
+      ],
+      "properties": {
+        "cells": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ValuesCell"
+          }
+        },
+        "source_span": {
+          "$ref": "#/definitions/SourceSpan"
+        }
+      }
+    },
+    "ValuesCell": {
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "position",
+            "source_span"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "value_param"
+              ]
+            },
+            "position": {
+              "type": "integer",
+              "format": "uint32",
+              "minimum": 0.0
+            },
+            "source_span": {
+              "$ref": "#/definitions/SourceSpan"
+            },
+            "value_hint": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/StaticValue"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "source_span"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "default_token"
+              ]
+            },
+            "source_span": {
+              "$ref": "#/definitions/SourceSpan"
+            }
+          }
+        }
+      ]
+    },
+    "HostKind": {
+      "type": "string",
+      "enum": [
+        "waddler",
+        "postgres_js"
+      ]
+    },
+    "UnsupportedConstructKind": {
+      "type": "string",
+      "enum": [
+        "append",
+        "conditional_build",
+        "dynamic_identifier",
+        "dynamic_object_shape",
+        "dynamic_values_shape",
+        "nested_fragment",
+        "raw",
+        "unsafe",
+        "unknown_helper"
+      ]
+    }
+  }
+}

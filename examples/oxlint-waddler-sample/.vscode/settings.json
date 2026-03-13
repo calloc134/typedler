@@ -1,0 +1,6 @@
+{
+  "oxc.path.oxlint": ".vscode/oxlint-vscode.sh",
+  "oxc.configPath": ".oxlintrc.json",
+  "oxc.tsConfigPath": "tsconfig.json",
+  "oxc.disableNestedConfig": true
+}

@@ -1,0 +1,23 @@
+{
+  "categories": {
+    "correctness": "off"
+  },
+  "jsPlugins": [
+    "typedler"
+  ],
+  "rules": {
+    "typedler/check-sql": [
+      "error",
+      {
+        "dbMode": "shadow_db",
+        "targets": [
+          {
+            "tag": "sql",
+            "host": "waddler",
+            "runtimeProfile": "postgres_js_default"
+          }
+        ]
+      }
+    ]
+  }
+}

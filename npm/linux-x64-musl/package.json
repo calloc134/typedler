@@ -1,0 +1,31 @@
+{
+  "name": "typedler-native-linux-x64-musl",
+  "version": "0.1.0",
+  "private": false,
+  "description": "Native addon binary for typedler on linux-x64-musl.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/calloc134/safeql-oxlint-idea.git",
+    "directory": "npm/linux-x64-musl"
+  },
+  "bugs": {
+    "url": "https://github.com/calloc134/safeql-oxlint-idea/issues"
+  },
+  "os": [
+    "linux"
+  ],
+  "cpu": [
+    "x64"
+  ],
+  "libc": [
+    "musl"
+  ],
+  "main": "./typedler-native.linux-x64-musl.node",
+  "files": [
+    "typedler-native.linux-x64-musl.node"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  }
+}

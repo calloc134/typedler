@@ -1,0 +1,8 @@
+target/
+node_modules/
+.pnpm-store/
+.tmp/
+.env
+packages/typedler/dist/
+packages/typedler-native/*.node
+npm/**/*.node

@@ -1,0 +1,28 @@
+{
+  "name": "typedler-native-darwin-arm64",
+  "version": "0.1.0",
+  "private": false,
+  "description": "Native addon binary for typedler on darwin-arm64.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/calloc134/safeql-oxlint-idea.git",
+    "directory": "npm/darwin-arm64"
+  },
+  "bugs": {
+    "url": "https://github.com/calloc134/safeql-oxlint-idea/issues"
+  },
+  "os": [
+    "darwin"
+  ],
+  "cpu": [
+    "arm64"
+  ],
+  "main": "./typedler-native.darwin-arm64.node",
+  "files": [
+    "typedler-native.darwin-arm64.node"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  }
+}

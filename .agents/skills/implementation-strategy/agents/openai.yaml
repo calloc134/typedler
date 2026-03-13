@@ -1,0 +1,5 @@
+interface:
+  display_name: "Implementation Strategy"
+  short_description: "Plan architecture-safe changes before editing shared layers"
+policy:
+  allow_implicit_invocation: true

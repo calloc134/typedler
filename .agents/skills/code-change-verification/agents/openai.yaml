@@ -1,0 +1,5 @@
+interface:
+  display_name: "Code Change Verification"
+  short_description: "Run the standard verification stack before handoff"
+policy:
+  allow_implicit_invocation: false

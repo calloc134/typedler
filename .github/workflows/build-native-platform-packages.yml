@@ -1,0 +1,102 @@
+name: build-native-platform-packages
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/build-native-platform-packages.yml"
+      - ".cargo/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "crates/**"
+      - "packages/typedler-native/**"
+      - "npm/**"
+  push:
+    paths:
+      - ".github/workflows/build-native-platform-packages.yml"
+      - ".cargo/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "crates/**"
+      - "packages/typedler-native/**"
+      - "npm/**"
+
+jobs:
+  build:
+    name: ${{ matrix.target }}
+    runs-on: ${{ matrix.runs_on }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: darwin-arm64
+            runs_on: macos-15
+            rust_target: aarch64-apple-darwin
+          - target: darwin-x64
+            runs_on: macos-15-intel
+            rust_target: x86_64-apple-darwin
+          - target: linux-arm64-gnu
+            runs_on: ubuntu-24.04-arm
+            rust_target: aarch64-unknown-linux-gnu
+          - target: linux-arm64-musl
+            runs_on: ubuntu-24.04-arm
+            rust_target: aarch64-unknown-linux-musl
+          - target: linux-x64-gnu
+            runs_on: ubuntu-24.04
+            rust_target: x86_64-unknown-linux-gnu
+          - target: linux-x64-musl
+            runs_on: ubuntu-24.04
+            rust_target: x86_64-unknown-linux-musl
+          - target: win32-arm64-msvc
+            runs_on: windows-11-arm
+            rust_target: aarch64-pc-windows-msvc
+          - target: win32-x64-msvc
+            runs_on: windows-latest
+            rust_target: x86_64-pc-windows-msvc
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Enable corepack
+        run: corepack enable
+
+      - name: Install Rust stable
+        run: rustup toolchain install stable --profile minimal
+
+      - name: Select Rust stable
+        run: rustup default stable
+
+      - name: Install Rust target
+        run: rustup target add ${{ matrix.rust_target }}
+
+      - name: Install musl tools
+        if: startsWith(matrix.target, 'linux-') && endsWith(matrix.target, '-musl')
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y musl-tools
+
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build native platform package
+        run: pnpm --dir packages/typedler-native build:platform-package --target ${{ matrix.target }}
+
+      - name: Pack native platform tarball
+        run: pnpm --dir npm/${{ matrix.target }} pack
+
+      - name: Upload native platform package
+        uses: actions/upload-artifact@v4
+        with:
+          name: typedler-native-${{ matrix.target }}
+          path: npm/${{ matrix.target }}
+          if-no-files-found: error

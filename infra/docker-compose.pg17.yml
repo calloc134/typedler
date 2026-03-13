@@ -1,0 +1,20 @@
+services:
+  postgres17:
+    image: postgres:17
+    container_name: sql-typecheck-pg17
+    ports:
+      - "55432:5432"
+    environment:
+      POSTGRES_USER: sql_lint
+      POSTGRES_PASSWORD: sql_lint
+      POSTGRES_DB: sql_lint
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sql_lint -d sql_lint"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    volumes:
+      - pg17_data:/var/lib/postgresql/data
+
+volumes:
+  pg17_data:
